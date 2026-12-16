@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Կոմբինատորիկայի Կախարդական Աշխարհ — Սեղանի Խաղ (5-12 դաս.)</title>
+  <style>
+    :root {
+      --bg: #0f0c29;
+      --card: #1a1640;
+      --card-2: #241e57;
+      --border: #3d348b;
+      --gold: #fbbf24;
+      --text: #f3f4f6;
+      --muted: #c4b5fd;
+      --accent: #8b5cf6;
+      --green: #10b981;
+      --red: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #1e164b, #141133);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 50px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+    .topbar h1 { margin: 0; font-size: 1.3rem; color: var(--gold); }
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+    /* SETUP SCREEN */
+    .setup-box {
+      max-width: 680px;
+      margin: 20px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+    }
+    .setup-box h2 { margin-top: 0; color: var(--gold); }
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0 20px;
+    }
+    .grade-btn {
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 12px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+    }
+    .grade-btn.active { border-color: var(--gold); background: #2e256b; }
+    .team-inputs { display: grid; gap: 10px; margin-bottom: 18px; }
+    .team-row { display: flex; gap: 10px; align-items: center; }
+    .team-row input {
+      flex: 1;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+    }
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    /* GAME LAYOUT */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+    }
+    @media (max-width: 960px) { .game-layout { grid-template-columns: 1fr; } }
+    /* MONOPOLY BOARD 6x6 PERIMETER (20 TILES) */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, minmax(86px, 1fr));
+      gap: 6px;
+      background: #120e33;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      position: relative;
+      transition: 0.2s;
+    }
+    .tile-header {
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(139, 92, 246, 0.25);
+      color: #ddd6fe;
+    }
+    .tile.special .tile-header { background: rgba(251, 191, 36, 0.25); color: var(--gold); }
+    .tile-owner { font-size: 0.68rem; font-weight: 700; }
+    .tokens { display: flex; gap: 4px; flex-wrap: wrap; min-height: 18px; }
+    .token {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      font-size: 0.62rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #000;
+    }
+    .center-hub {
+      grid-column: 2 / 6;
+      grid-row: 2 / 6;
+      background: radial-gradient(circle, #281f63, #16113a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .dice-box {
+      font-size: 2.8rem;
+      width: 72px;
+      height: 72px;
+      background: var(--card-2);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .roll-btn {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .roll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    /* SIDEBAR */
+    .side-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .player-card {
+      background: var(--card-2);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .player-card.active { border-color: var(--gold); }
+    .log-box {
+      background: #100d2b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 170px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 20, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+    }
+    .options-list { display: grid; gap: 10px; margin: 16px 0; }
+    .opt-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--gold); }
+    .opt-btn.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--green); }
+    .opt-btn.wrong { background: rgba(244, 63, 94, 0.25); border-color: var(--red); }
+    .hint-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>✨ Կոմբինատորիկայի և Հավանականության Կախարդական Աշխարհ</h1>
+      <a href="index.html" class="back-btn">← Վերադառնալ Գաղտնաբառի Հաշվիչ</a>
+    </div>
+
+    <!-- SETUP -->
+    <div id="setup-screen" class="setup-box">
+      <h2>Ընտրեք Փուլը (Դասարանային մակարդակ) և Թիմերը</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">Խաղը հարմարեցված է 5–12-րդ դասարանների ծրագրային վերջնարդյունքներին՝ զարգացող բարդությամբ։</p>
+
+      <div class="grade-grid">
+        <button class="grade-btn active" onclick="selectStage(0, this)">🌱 Փուլ 1<br/><small>5–6-րդ դաս.</small></button>
+        <button class="grade-btn" onclick="selectStage(1, this)">⚗️ Փուլ 2<br/><small>7–8-րդ դաս.</small></button>
+        <button class="grade-btn" onclick="selectStage(2, this)">🔭 Փուլ 3<br/><small>9–10-րդ դաս.</small></button>
+        <button class="grade-btn" onclick="selectStage(3, this)">🏰 Փուլ 4<br/><small>11–12-րդ դաս.</small></button>
+      </div>
+
+      <div class="team-inputs">
+        <div class="team-row"><span>🔴</span><input type="text" id="t0" value="Թիմ 1 (Ալքիմիկոսներ)" /></div>
+        <div class="team-row"><span>🟢</span><input type="text" id="t1" value="Թիմ 2 (Աստղագետներ)" /></div>
+        <div class="team-row"><span>🔵</span><input type="text" id="t2" placeholder="Թիմ 3 (ոչ պարտադիր)" /></div>
+        <div class="team-row"><span>🟡</span><input type="text" id="t3" placeholder="Թիմ 4 (ոչ պարտադիր)" /></div>
+      </div>
+
+      <button class="primary-btn" onclick="startGame()">Սկսել Կախարդական Ճանապարհորդությունը ✨</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="game-layout hidden">
+      <div class="board" id="board">
+        <div class="center-hub">
+          <div id="stage-badge" style="color: var(--gold); font-weight: 700;"></div>
+          <h3 id="turn-title" style="margin: 8px 0 4px;">Քայլը՝ Թիմ 1</h3>
+          <div class="dice-box" id="dice-display">🎲</div>
+          <button class="roll-btn" id="roll-btn" onclick="rollDice()">Գցել Կախարդական Զառը</button>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-top: 10px;">
+            Նպատակը՝ առաջինը հավաքել <strong>300 Մանա (միավոր)</strong> կամ գրավել 5 կալվածք
+          </p>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <h3 style="margin: 0; color: var(--gold);">Թիմերի վիճակագրություն</h3>
+        <div id="players-list"></div>
+        <button class="back-btn" onclick="upgradeStage()" style="width:100%; cursor:pointer; text-align:center;">
+          ⬆️ Բարձրացնել Փուլը (Հաջորդ դասարան)
+        </button>
+        <div class="log-box" id="game-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION MODAL -->
+  <div id="q-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="q-tile-name" style="color:var(--gold); font-weight:700;"></span>
+        <button class="back-btn" style="cursor:pointer;" onclick="toggleHint()">💡 Կախարդական հուշում</button>
+      </div>
+      <h3 id="q-text" style="margin: 12px 0;"></h3>
+      <div id="q-hint" class="hint-box hidden"></div>
+      <div class="options-list" id="q-options"></div>
+      <div id="q-explain" class="hint-box hidden" style="border-color:#10b981; background:rgba(16,185,129,0.14);"></div>
+      <button id="q-next-btn" class="primary-btn hidden" onclick="closeModal()">Շարունակել խաղը</button>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        name: 'Փուլ 1 (5–6-րդ դաս.)՝ Անտառային Արահետ',
+        questions: [
+          { q: 'Անտառում կա 3 արահետ դեպի լիճ և 2 արահետ լճից դեպի ամրոց։ Քանի՞ տարբեր ճանապարհով կարելի է հասնել ամրոց՝ անցնելով լճով։', opts: ['5', '6', '8', '9'], ans: 1, hint: 'Օգտագործիր բազմապատկման կանոնը (ծառի սխեմա)․ 3 × 2։', exp: 'Յուրաքանչյուր առաջին արահետի համար կա 2 շարունակություն՝ 3 × 2 = 6 ճանապարհ։' },
+          { q: 'Պարկում կա 4 կարմիր և 6 կապույտ կախարդական քար։ Որքա՞ն է պատահական վերցված քարի կարմիր լինելու հավանականությունը։', opts: ['4/10', '4/6', '6/10', '1/4'], ans: 0, hint: 'Բարենպաստ ելքերի քանակը բաժանիր բոլոր քարերի ընդհանուր քանակին։', exp: 'Ընդամենը կա 4 + 6 = 10 քար, որոնցից 4-ը կարմիր են, ուստի P = 4/10 = 0.4։' },
+          { q: 'Նետում են սովորական խաղոսկրը։ Ո՞ր պատահույթն է անհնարին։', opts: ['Բացվի 6 թիվը', 'Բացվի զույգ թիվ', 'Բացվի 7 թիվը', 'Բացվի 1-ից մեծ թիվ'], ans: 2, hint: 'Խաղոսկրի նիստերին գրված են 1-ից 6 թվերը։', exp: 'Քանի որ խաղոսկրի վրա 7 չկա, 7 բացվելու հավանականությունը 0 է (անհնարին պատահույթ)։' },
+          { q: '2, 5, 8 թվանշաններով քանի՞ երկնիշ թիվ կարելի է կազմել, եթե թվանշանները կարող են կրկնվել։', opts: ['6', '9', '8', '12'], ans: 1, hint: 'Տասնավորի համար կա 3 ընտրություն, միավորի համար՝ նույնպես 3։', exp: '3 × 3 = 9 երկնիշ թիվ (22, 25, 28, 52, 55, 58, 82, 85, 88)։' },
+          { q: 'Մետաղադրամը նետում են մեկ անգամ։ Որքա՞ն է զինանշան բացվելու հավանականությունը։', opts: ['1', '1/2', '1/3', '0'], ans: 1, hint: 'Կա 2 հավասարահնարավոր ելք։', exp: 'Երկու հնարավոր ելքերից մեկը զինանշանն է՝ P = 1/2։' },
+          { q: 'Աշակերտն ունի 3 տարբեր գրիչ և 4 տարբեր տետր։ Քանի՞ եղանակով նա կարող է ընտրել 1 գրիչ և 1 տետր։', opts: ['7', '12', '16', '9'], ans: 1, hint: 'Բազմապատկիր գրիչների և տետրերի քանակները։', exp: '3 × 4 = 12 եղանակով։' }
+        ]
+      },
+      {
+        name: 'Փուլ 2 (7–8-րդ դաս.)՝ Ալքիմիկոսների Լաբորատորիա',
+        questions: [
+          { q: 'Եթե A = {1, 2, 3, 4} և B = {3, 4, 5, 6}, ապա քանի՞ տարր ունի A ∪ B միավորումը։', opts: ['8', '6', '2', '4'], ans: 1, hint: 'Միավորման մեջ կրկնվող տարրերը գրվում են մեկ անգամ։', exp: 'A ∪ B = {1, 2, 3, 4, 5, 6}, որն ունի 6 տարր։' },
+          { q: 'Անձրև գալու հավանականությունը 0.35 է։ Որքա՞ն է անձրև չգալու (հակադիր պատահույթի) հավանականությունը։', opts: ['0.35', '0.65', '0.75', '1.35'], ans: 1, hint: 'Հակադիր պատահույթների հավանականությունների գումարը 1 է։', exp: 'P(Ā) = 1 - 0.35 = 0.65։' },
+          { q: 'Նետում են երկու խաղոսկր։ Որքա՞ն է հավանականությունը, որ բացված թվերի գումարը կլինի 12։', opts: ['1/6', '1/12', '1/36', '2/36'], ans: 2, hint: 'Ընդամենը կա 6 × 6 = 36 ելք։ Քանի՞ դեպքում է գումարը 12։', exp: 'Միայն (6, 6) զույգն է տալիս 12, ուստի P = 1/36։' },
+          { q: '1-ից 20 բնական թվերից պատահական ընտրում են մեկը։ Որքա՞ն է 5-ի բազմապատիկ թիվ ընտրելու հավանականությունը։', opts: ['4/20', '5/20', '3/20', '1/20'], ans: 0, hint: '5-ի բազմապատիկներն են 5, 10, 15, 20։', exp: 'Կա 4 բարենպաստ ելք 20-ից՝ P = 4/20 = 0.2։' },
+          { q: 'Դասարանում 15 աշակերտ հաճախում է մաթեմատիկայի, 12-ը՝ ինֆորմատիկայի, իսկ 5-ը՝ երկուսին էլ։ Քանի՞ աշակերտ է հաճախում գոնե մեկ խմբակի։', opts: ['27', '22', '32', '20'], ans: 1, hint: 'Կիրառիր ներառման-բացառման սկզբունքը՝ |A ∪ B| = |A| + |B| - |A ∩ B|։', exp: '15 + 12 - 5 = 22 աշակերտ։' },
+          { q: '3 տարբեր գիրք քանի՞ եղանակով կարելի է դասավորել դարակում մեկ շարքով։', opts: ['3', '6', '9', '12'], ans: 1, hint: 'Առաջին տեղում՝ 3 ընտրություն, երկրորդում՝ 2, երրորդում՝ 1։', exp: '3! = 3 × 2 × 1 = 6 եղանակով։' }
+        ]
+      },
+      {
+        name: 'Փուլ 3 (9–10-րդ դաս.)՝ Աստղադիտարանի Աշտարակ',
+        questions: [
+          { q: 'Հաշվել 5 տարրից կազմված տեղափոխությունների քանակը՝ P₅։', opts: ['25', '60', '120', '720'], ans: 2, hint: 'P₅ = 5! = 1 × 2 × 3 × 4 × 5։', exp: '5! = 120։' },
+          { q: '7 աշակերտից քանի՞ եղանակով կարելի է ընտրել 2 հերթապահ (կարգը կարևոր չէ)։', opts: ['42', '21', '14', '49'], ans: 1, hint: 'Կիրառիր զուգորդությունների բանաձևը՝ C(7, 2) = (7 × 6) / 2։', exp: 'C(7, 2) = 21 եղանակով։' },
+          { q: '6 մասնակցից քանի՞ եղանակով կարող են բաշխվել 1-ին, 2-րդ և 3-րդ մրցանակային տեղերը։', opts: ['20', '120', '216', '18'], ans: 1, hint: 'Այստեղ կարգը կարևոր է՝ կարգավորություն առանց կրկնության A(6, 3)։', exp: 'A(6, 3) = 6 × 5 × 4 = 120 եղանակով։' },
+          { q: 'Երկու անկախ թիրախ խոցելու հավանականությունները համապատասխանաբար 0.8 և 0.7 են։ Որքա՞ն է երկուսն էլ միաժամանակ խոցելու հավանականությունը։', opts: ['1.5', '0.56', '0.1', '0.75'], ans: 1, hint: 'Անկախ պատահույթների համատեղ տեղի ունենալու հավանականությունը հավասար է դրանց արտադրյալին։', exp: 'P(A ∩ B) = 0.8 × 0.7 = 0.56։' },
+          { q: 'Մետաղադրամը նետում են 3 անգամ։ Որքա՞ն է հավանականությունը, որ երեք անգամն էլ կբացվի «թիվ»։', opts: ['1/3', '1/6', '1/8', '3/8'], ans: 2, hint: 'Յուրաքանչյուր նետման հավանականությունը 1/2 է՝ (1/2)³։', exp: 'P = (1/2)³ = 1/8։' },
+          { q: 'Քանի՞ տարբեր եռանիշ թիվ կարելի է կազմել 1, 2, 3, 4 թվանշաններով՝ առանց թվանշանների կրկնության։', opts: ['64', '24', '12', '4'], ans: 1, hint: 'A(4, 3) = 4 × 3 × 2։', exp: '4 × 3 × 2 = 24 եռանիշ թիվ։' }
+        ]
+      },
+      {
+        name: 'Փուլ 4 (11–12-րդ դաս.)՝ Գաղտնագրերի Միջնաբերդ',
+        questions: [
+          { q: 'Քանի՞ հնարավոր 4-նիշանոց PIN կոդ գոյություն ունի 0-ից 9 թվանշաններով (կրկնություններով)։', opts: ['5,040', '10,000', '4,000', '9,999'], ans: 1, hint: 'Կրկնություններով կարգավորություն՝ Ā(10, 4) = 10⁴։', exp: '10 × 10 × 10 × 10 = 10,000 տարբերակ։' },
+          { q: '6 նիշանոց գաղտնաբառը կազմվում է 26 փոքրատառերից՝ առանց կրկնության։ Ո՞ր բանաձևն է տալիս տարբերակների քանակը։', opts: ['26⁶', 'A(26, 6)', 'C(26, 6)', '6!'], ans: 1, hint: 'Նիշերի հերթականությունը կարևոր է, և կրկնություն չկա։', exp: 'Առանց կրկնության կարգավորություն՝ A(26, 6) = 26! / 20!։' },
+          { q: 'Հաշվել (x + y)⁵ բազմանդամի վերլուծության մեջ x³y² անդամի գործակիցը։', opts: ['5', '10', '20', '15'], ans: 1, hint: 'Նյուտոնի երկանդամի գործակիցը՝ C(5, 2)։', exp: 'C(5, 2) = (5 × 4) / 2 = 10։' },
+          { q: 'Եթե գաղտնաբառի հնարավոր տարբերակների քանակը N = 2.5 × 10⁸ է, ապա որքա՞ն է մեկ փորձից այն գուշակելու հավանականությունը։', opts: ['4 × 10⁻⁹', '2.5 × 10⁻⁸', '4 × 10⁻⁸', '10⁻⁸'], ans: 0, hint: 'p = 1 / (2.5 × 10⁸) = 0.4 × 10⁻⁸։', exp: '1 / (2.5 × 10⁸) = 0.4 × 10⁻⁸ = 4 × 10⁻⁹։' },
+          { q: 'Համաչափ մետաղադրամը նետում են 4 անգամ։ Բեռնուլիի բանաձևով որքա՞ն է ուղիղ 2 անգամ զինանշան բացվելու հավանականությունը։', opts: ['6/16', '4/16', '1/16', '8/16'], ans: 0, hint: 'P₄(2) = C(4, 2) · (1/2)² · (1/2)²։', exp: 'C(4, 2) = 6, բոլոր ելքերը՝ 2⁴ = 16, ուստի P = 6/16 = 3/8։' },
+          { q: 'Քանի՞ 6-նիշանոց գաղտնաբառ կարելի է կազմել 4 տարբեր տառից և 2 տարբեր թվից (ընտրված 26 տառից և 10 թվից)։', opts: ['C(26,4)·C(10,2)', 'C(26,4)·C(10,2)·6!', 'A(36, 6)', '26⁴·10²'], ans: 1, hint: 'Նախ ընտրում ենք տառերն ու թվերը, ապա տեղափոխում բոլոր 6 նիշերը։', exp: 'C(26, 4) × C(10, 2) × 6!։' }
+        ]
+      }
+    ];
+
+    const TILES = [
+      { name: 'Մեկնարկ', type: 'start', reward: 50 },
+      { name: 'Բազմությունների Պուրակ', type: 'prop', cost: 40 },
+      { name: 'Ճակատագրի Քարտ', type: 'chance' },
+      { name: 'Դեկարտյան Կամուրջ', type: 'prop', cost: 50 },
+      { name: 'PIN Կոդի Դարպաս', type: 'prop', cost: 50 },
+      { name: 'Կախարդական Ակադեմիա', type: 'bonus', reward: 40 },
+      { name: 'Կարգավորության Աշտարակ', type: 'prop', cost: 60 },
+      { name: 'Գաղտնի Գանձարան', type: 'chance' },
+      { name: 'Զուգորդության Այգի', type: 'prop', cost: 60 },
+      { name: 'Տեղափոխության Թանգարան', type: 'prop', cost: 70 },
+      { name: 'Ժամանակի Լաբիրինթոս', type: 'trap', penalty: 30 },
+      { name: 'Հավանականության Լիճ', type: 'prop', cost: 70 },
+      { name: 'Ճակատագրի Քարտ', type: 'chance' },
+      { name: 'Բեռնուլիի Ամրոց', type: 'prop', cost: 80 },
+      { name: 'Նյուտոնի Երկանդամ', type: 'prop', cost: 80 },
+      { name: 'Աստղային Պորտալ', type: 'bonus', reward: 50 },
+      { name: 'Էնտրոպիայի Խորհուրդ', type: 'prop', cost: 90 },
+      { name: 'Գաղտնի Գանձարան', type: 'chance' },
+      { name: 'Brute-Force Պատնեշ', type: 'prop', cost: 90 },
+      { name: 'Թվային Միջնաբերդ', type: 'prop', cost: 100 }
+    ];
+
+    // Perimeter coordinates on 6x6 grid (20 tiles clockwise)
+    const COORDS = [
+      [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],
+      [2,6],[3,6],[4,6],[5,6],[6,6],
+      [6,5],[6,4],[6,3],[6,2],[6,1],
+      [5,1],[4,1],[3,1],[2,1]
+    ];
+
+    const COLORS = ['#f43f5e', '#10b981', '#38bdf8', '#fbbf24'];
+    let selectedStage = 0;
+    let players = [];
+    let owners = {};
+    let turn = 0;
+    let currentQuestion = null;
+    let currentTileIdx = 0;
+    let answered = false;
+
+    function selectStage(idx, btn) {
+      selectedStage = idx;
+      document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function startGame() {
+      players = [];
+      for (let i = 0; i < 4; i++) {
+        const name = document.getElementById(`t${i}`).value.trim();
+        if (name) {
+          players.push({ id: i, name, color: COLORS[i], pos: 0, mana: 120, props: 0 });
+        }
+      }
+      if (players.length < 2) {
+        alert('Խաղալու համար անհրաժեշտ է առնվազն 2 թիմ։');
+        return;
+      }
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      buildBoard();
+      renderUI();
+      log(`Խաղը սկսվեց․ ${STAGES[selectedStage].name}`);
+    }
+
+    function buildBoard() {
+      const board = document.getElementById('board');
+      document.querySelectorAll('.tile').forEach(e => e.remove());
+
+      TILES.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'tile' + (t.type !== 'prop' ? ' special' : '');
+        div.style.gridRow = COORDS[idx][0];
+        div.style.gridColumn = COORDS[idx][1];
+        div.id = `tile-${idx}`;
+        div.innerHTML = `
+          <div class="tile-header">${idx + 1}. ${t.name}</div>
+          <div class="tile-owner" id="owner-${idx}">${t.cost ? `Արժեք՝ ${t.cost} Մանա` : ''}</div>
+          <div class="tokens" id="tokens-${idx}"></div>
+        `;
+        board.appendChild(div);
+      });
+    }
+
+    function renderUI() {
+      document.getElementById('stage-badge').textContent = STAGES[selectedStage].name;
+      const cur = players[turn];
+      document.getElementById('turn-title').textContent = `Քայլը՝ ${cur.name}`;
+
+      TILES.forEach((_, idx) => {
+        document.getElementById(`tokens-${idx}`).innerHTML = '';
+        const ownerEl = document.getElementById(`owner-${idx}`);
+        if (owners[idx] !== undefined) {
+          const ow = players[owners[idx]];
+          ownerEl.textContent = `★ ${ow.name}`;
+          ownerEl.style.color = ow.color;
+        }
+      });
+
+      players.forEach((p, idx) => {
+        const box = document.getElementById(`tokens-${p.pos}`);
+        box.innerHTML += `<div class="token" style="background:${p.color}">${idx + 1}</div>`;
+      });
+
+      const list = document.getElementById('players-list');
+      list.innerHTML = '';
+      players.forEach((p, idx) => {
+        list.innerHTML += `
+          <div class="player-card ${idx === turn ? 'active' : ''}">
+            <div style="display:flex; justify-content:space-between; font-weight:700;">
+              <span style="color:${p.color}">● ${p.name}</span>
+              <span>✨ ${p.mana} Մանա</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+              Կալվածքներ՝ ${p.props} | Դիրք՝ վանդակ #${p.pos + 1}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function log(msg) {
+      const box = document.getElementById('game-log');
+      box.innerHTML = `<div>• ${msg}</div>` + box.innerHTML;
+    }
+
+    function rollDice() {
+      const rollBtn = document.getElementById('roll-btn');
+      rollBtn.disabled = true;
+      const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+      const val = Math.floor(Math.random() * 6) + 1;
+      document.getElementById('dice-display').textContent = diceFaces[val - 1];
+
+      const p = players[turn];
+      const oldPos = p.pos;
+      p.pos = (p.pos + val) % TILES.length;
+
+      if (p.pos < oldPos) {
+        p.mana += 50;
+        log(`${p.name}-ը անցավ Մեկնարկով և ստացավ +50 Մանա։`);
+      }
+
+      log(`${p.name}-ը գցեց ${val} և տեղափոխվեց «${TILES[p.pos].name}»։`);
+      renderUI();
+      setTimeout(() => handleTile(p.pos), 450);
+    }
+
+    function handleTile(idx) {
+      const tile = TILES[idx];
+      const p = players[turn];
+      currentTileIdx = idx;
+
+      if (tile.type === 'bonus' || tile.type === 'start') {
+        p.mana += tile.reward;
+        log(`${p.name}-ը ստացավ +${tile.reward} կախարդական Մանա։`);
+        nextTurn();
+        return;
+      }
+      if (tile.type === 'trap') {
+        p.mana = Math.max(0, p.mana - tile.penalty);
+        log(`${p.name}-ը հայտնվեց լաբիրինթոսում և կորցրեց ${tile.penalty} Մանա։`);
+        nextTurn();
+        return;
+      }
+      if (tile.type === 'chance') {
+        const delta = Math.random() > 0.4 ? 45 : -20;
+        p.mana = Math.max(0, p.mana + delta);
+        log(`Ճակատագրի քարտ․ ${p.name}-ը ${delta > 0 ? 'շահեց +' + delta : 'կորցրեց ' + Math.abs(delta)} Մանա։`);
+        nextTurn();
+        return;
+      }
+
+      // Property -> ask question
+      const pool = STAGES[selectedStage].questions;
+      currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+      answered = false;
+
+      document.getElementById('q-tile-name').textContent = `${tile.name} (${tile.cost} Մանա)`;
+      document.getElementById('q-text').textContent = currentQuestion.q;
+      document.getElementById('q-hint').textContent = currentQuestion.hint;
+      document.getElementById('q-hint').classList.add('hidden');
+      document.getElementById('q-explain').classList.add('hidden');
+      document.getElementById('q-next-btn').classList.add('hidden');
+
+      const optsDiv = document.getElementById('q-options');
+      optsDiv.innerHTML = '';
+      currentQuestion.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = `${['Ա', 'Բ', 'Գ', 'Դ'][i]}) ${opt}`;
+        b.onclick = () => checkAnswer(i, b);
+        optsDiv.appendChild(b);
+      });
+
+      document.getElementById('q-modal').classList.remove('hidden');
+    }
+
+    function toggleHint() {
+      document.getElementById('q-hint').classList.toggle('hidden');
+    }
+
+    function checkAnswer(choiceIdx, btn) {
+      if (answered) return;
+      answered = true;
+      const p = players[turn];
+      const tile = TILES[currentTileIdx];
+      const btns = document.querySelectorAll('.opt-btn');
+
+      btns[currentQuestion.ans].classList.add('correct');
+      if (choiceIdx === currentQuestion.ans) {
+        if (owners[currentTileIdx] === undefined) {
+          owners[currentTileIdx] = turn;
+          p.props += 1;
+          p.mana += tile.cost;
+          log(`Ճիշտ է։ ${p.name}-ը գրավեց «${tile.name}» կալվածքը (+${tile.cost} Մանա)։`);
+        } else if (owners[currentTileIdx] !== turn) {
+          p.mana += 40;
+          log(`Ճիշտ պատասխան մրցակցի տարածքում՝ +40 Մանա ${p.name}-ին։`);
+        } else {
+          p.mana += 35;
+          log(`${p.name}-ը ամրապնդեց իր կալվածքը (+35 Մանա)։`);
+        }
+      } else {
+        btn.classList.add('wrong');
+        if (owners[currentTileIdx] !== undefined && owners[currentTileIdx] !== turn) {
+          const rent = 30;
+          p.mana = Math.max(0, p.mana - rent);
+          players[owners[currentTileIdx]].mana += rent;
+          log(`Սխալ պատասխան․ ${p.name}-ը վճարեց ${rent} Մանա կալվածատիրոջը։`);
+        } else {
+          log(`Սխալ պատասխան․ ${p.name}-ը չկարողացավ գրավել կալվածքը։`);
+        }
+      }
+
+      const expBox = document.getElementById('q-explain');
+      expBox.innerHTML = `<strong>Բացատրություն․</strong> ${currentQuestion.exp}`;
+      expBox.classList.remove('hidden');
+      document.getElementById('q-next-btn').classList.remove('hidden');
+      renderUI();
+    }
+
+    function closeModal() {
+      document.getElementById('q-modal').classList.add('hidden');
+      nextTurn();
+    }
+
+    function nextTurn() {
+      const winner = players.find(p => p.mana >= 300 || p.props >= 5);
+      if (winner) {
+        alert(`🏆 Հաղթանակ։ ${winner.name}-ը հավաքեց ${winner.mana} Մանա և ${winner.props} կալվածք։`);
+      }
+      turn = (turn + 1) % players.length;
+      document.getElementById('roll-btn').disabled = false;
+      renderUI();
+    }
+
+    function upgradeStage() {
+      if (selectedStage < STAGES.length - 1) {
+        selectedStage++;
+        log(`⬆️ Անցում հաջորդ փուլին՝ ${STAGES[selectedStage].name}`);
+        renderUI();
+      } else {
+        alert('Դուք արդեն գտնվում եք ամենաբարձր՝ 11–12-րդ դասարանների փուլում։');
+      }
+    }
+  </script>
+</body>
+</html>

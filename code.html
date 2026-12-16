@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Գաղտնաբառի ուժը. Կոմբինատորիկան թվային անվտանգության մեջ</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a31;
+      --panel-2: #192341;
+      --border: #2a3763;
+      --text: #eef2ff;
+      --muted: #9aa8d4;
+      --accent: #6366f1;
+      --accent-2: #10b981;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1b254b, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, #172144, #111830);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .nav-link {
+      text-decoration: none;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-block;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-def { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-atk { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+    .control-group { margin-bottom: 16px; }
+    label.block-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .check-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .formula-box {
+      background: #0d1326;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .formula-math {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.15rem;
+      color: #a5b4fc;
+      margin: 6px 0;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    .stat-title { color: var(--muted); font-size: 0.82rem; }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
+    .meter {
+      height: 10px;
+      background: #0d1326;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 20%;
+      transition: width 0.3s, background 0.3s;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+    }
+    .hidden { display: none; }
+    .warn-text { color: #fbbf24; font-size: 0.85rem; margin-top: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: var(--panel-2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🔐 Գաղտնաբառի ուժը. Կոմբինատորիկան թվային անվտանգության մեջ</h1>
+        <p class="subtitle">12-րդ դասարանի միջառարկայական նախագծային լաբորատորիա (Բազմություններ • Կոմբինատորիկա • Հավանականություն)</p>
+      </div>
+      <a href="game.html" class="nav-link">🎲 Անցնել Կախարդական Խաղին →</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sim', this)">🛡️ Պաշտպան vs. Հարձակվող</button>
+      <button class="tab-btn" onclick="switchTab('research', this)">🧪 Խմբային հետազոտական խնդիրներ</button>
+      <button class="tab-btn" onclick="switchTab('live', this)">🔍 Սեփական գաղտնաբառի ստուգում</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="tab-sim">
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset(4, [true,false,false,false], true)">Սցենար 1. 4-նիշանոց PIN</button>
+        <button class="preset-btn" onclick="applyPreset(6, [false,true,false,false], false)">Սցենար 2. 6 փոքրատառ (առանց կրկն.)</button>
+        <button class="preset-btn" onclick="applyPreset(8, [true,true,false,false], true)">Սցենար 3. 8 նիշ (թիվ + փոքրատառ)</button>
+        <button class="preset-btn" onclick="applyPreset(10, [true,true,true,true], true)">Ուժեղ գաղտնաբառ (10 նիշ, բոլորը)</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- DEFENDER -->
+        <div class="card">
+          <h2>Պաշտպանի վահանակ <span class="badge badge-def">Կոմբինատոր մոդել</span></h2>
+
+          <div class="control-group">
+            <label class="block-label">
+              <span>Գաղտնաբառի երկարություն (k)</span>
+              <span id="len-display">8 նիշ</span>
+            </label>
+            <input type="range" id="len-slider" min="1" max="16" value="8" oninput="recalc()" />
+          </div>
+
+          <div class="control-group">
+            <label class="block-label"><span>Թույլատրելի նիշերի բազմություններ (Միավորում)</span></label>
+            <div class="checkbox-grid">
+              <label class="check-item"><input type="checkbox" id="set-num" checked onchange="recalc()" /> Թվեր (|A| = 10)</label>
+              <label class="check-item"><input type="checkbox" id="set-low" checked onchange="recalc()" /> Փոքրատառեր (|B| = 26)</label>
+              <label class="check-item"><input type="checkbox" id="set-up" onchange="recalc()" /> Մեծատառեր (|C| = 26)</label>
+              <label class="check-item"><input type="checkbox" id="set-sym" onchange="recalc()" /> Հատուկ նիշեր (|S| = 32)</label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="check-item">
+              <input type="checkbox" id="allow-repeat" checked onchange="recalc()" />
+              <span>Թույլատրել նիշերի կրկնությունը (Դեկարտյան արտադրյալ)</span>
+            </label>
+            <div id="repeat-warn" class="warn-text hidden"></div>
+          </div>
+
+          <div class="formula-box">
+            <div><strong>1. Միավորված բազմության հզորություն (n).</strong> <span id="union-calc"></span></div>
+            <div class="formula-math" id="comb-formula">N = 36⁸</div>
+            <div id="comb-desc" style="color: var(--muted); font-size: 0.85rem;"></div>
+          </div>
+        </div>
+
+        <!-- ATTACKER -->
+        <div class="card">
+          <h2>Հարձակվողի վերլուծություն <span class="badge badge-atk">Brute-Force և Ռիսկ</span></h2>
+
+          <div class="stat-box">
+            <div class="stat-title">Հնարավոր տարբերակների ընդհանուր քանակ (N)</div>
+            <div class="stat-val" id="total-n">—</div>
+          </div>
+
+          <div class="stat-box" style="border-left-color: #10b981;">
+            <div class="stat-title">Մեկ փորձից գուշակելու հավանականություն p = 1 / N</div>
+            <div class="stat-val" id="prob-one">—</div>
+          </div>
+
+          <div class="control-group">
+            <label class="block-label"><span>Հարձակվողի արագություն (փորձ / վայրկյան)</span></label>
+            <select id="speed-select" onchange="recalc()">
+              <option value="100">100 փորձ/վրկ (Առցանց ձև՝ սահմանափակումով)</option>
+              <option value="1000000" selected>10⁶ փորձ/վրկ (Սովորական համակարգիչ)</option>
+              <option value="10000000000">10¹⁰ փորձ/վրկ (Հզոր սերվեր / GPU կլաստեր)</option>
+            </select>
+          </div>
+
+          <div class="stat-box" style="border-left-color: #f59e0b;">
+            <div class="stat-title">Առավելագույն կոտրման ժամանակ (N / արագություն)</div>
+            <div class="stat-val" id="crack-time">—</div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+              <span>Անվտանգության գնահատական (Էնտրոպիա՝ <strong id="entropy-bits">0</strong> բիթ)</span>
+              <span id="strength-label" style="font-weight:700;">—</span>
+            </div>
+            <div class="meter"><div class="meter-fill" id="strength-bar"></div></div>
+          </div>
+
+          <div class="formula-box">
+            <strong>m փորձից գուշակելու հավանականությունը՝ P = 1 - (1 - 1/N)ᵐ</strong>
+            <table>
+              <thead>
+                <tr><th>Փորձերի քանակ (m)</th><th>Գուշակելու հավանականություն</th></tr>
+              </thead>
+              <tbody id="prob-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="tab-research" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🚗 Խումբ 1. ՀՀ ավտոմեքենաների պետհամարանիշեր</h2>
+          <p style="color: var(--muted); font-size: 0.9rem;">
+            Դեկարտյան արտադրյալի կիրառումը ձևաչափի համար. <strong>2 թիվ + 2 լատինատառ + 3 թիվ</strong> (օր.՝ 35 AA 777):
+          </p>
+          <div class="control-group">
+            <label class="block-label"><span>Թույլատրելի տառերի քանակը (ըստ ՀՀ ստանդարտի՝ 22 կամ 26)</span></label>
+            <input type="number" id="plate-letters" value="22" min="1" max="26" oninput="calcResearch()" />
+          </div>
+          <label class="check-item" style="margin-bottom:12px;">
+            <input type="checkbox" id="plate-no-zero" checked onchange="calcResearch()" />
+            <span>Բացառել «00» սկզբնամասը և «000» վերջնամասը</span>
+          </label>
+          <div class="formula-box" id="plate-result"></div>
+        </div>
+
+        <div class="card">
+          <h2>🧩 Խումբ 2. Ֆիքսված բաղադրությամբ գաղտնաբառ</h2>
+          <p style="color: var(--muted); font-size: 0.9rem;">
+            Քանի՞ տարբեր նիշերից կազմված գաղտնաբառ կարելի է ստանալ՝ ընտրելով <strong>r</strong> հատ փոքրատառ և <strong>d</strong> հատ թիվ (Զուգորդություն + Տեղափոխություն):
+          </p>
+          <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+            <div>
+              <label class="block-label"><span>Տառերի քանակ (r)</span></label>
+              <input type="number" id="mix-r" value="4" min="0" max="26" oninput="calcResearch()" />
+            </div>
+            <div>
+              <label class="block-label"><span>Թվերի քանակ (d)</span></label>
+              <input type="number" id="mix-d" value="2" min="0" max="10" oninput="calcResearch()" />
+            </div>
+          </div>
+          <div class="formula-box" id="mix-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div id="tab-live" class="hidden">
+      <div class="card" style="max-width: 680px; margin: 0 auto;">
+        <h2>🔍 Ստուգիր գաղտնաբառի մաթեմատիկական մոդելը</h2>
+        <p style="color: var(--muted); font-size: 0.9rem;">
+          Մուտքագրեք փորձնական գաղտնաբառ (մի՛ օգտագործեք իրական անձնական գաղտնաբառ)՝ տեսնելու, թե որ բազմություններն է այն ակտիվացնում։
+        </p>
+        <input type="text" id="live-pass" placeholder="Օրինակ՝ Math2026#Arm" oninput="analyzeLivePass()" />
+        <div class="formula-box" id="live-result" style="margin-top:14px;">Մուտքագրեք նիշեր՝ վերլուծությունը տեսնելու համար։</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      document.getElementById('tab-sim').classList.toggle('hidden', name !== 'sim');
+      document.getElementById('tab-research').classList.toggle('hidden', name !== 'research');
+      document.getElementById('tab-live').classList.toggle('hidden', name !== 'live');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function applyPreset(len, sets, repeat) {
+      document.getElementById('len-slider').value = len;
+      document.getElementById('set-num').checked = sets[0];
+      document.getElementById('set-low').checked = sets[1];
+      document.getElementById('set-up').checked = sets[2];
+      document.getElementById('set-sym').checked = sets[3];
+      document.getElementById('allow-repeat').checked = repeat;
+      recalc();
+    }
+
+    function bigIntToSci(bi) {
+      const s = bi.toString();
+      if (s.length <= 15) return Number(s).toLocaleString('en-US');
+      const exp = s.length - 1;
+      const mantissa = s[0] + '.' + s.slice(1, 4);
+      return `${Number(s).toLocaleString('en-US')} (≈ ${mantissa} × 10^${exp})`;
+    }
+
+    function formatDuration(secondsNum) {
+      if (!isFinite(secondsNum) || secondsNum > 3.1536e16) return 'Ավելի քան 1 միլիարդ տարի';
+      if (secondsNum < 0.001) return 'Ակնթարթային (< 1 միլիվայրկյան)';
+      if (secondsNum < 60) return `${secondsNum.toFixed(2)} վայրկյան`;
+      const mins = secondsNum / 60;
+      if (mins < 60) return `${mins.toFixed(1)} րոպե`;
+      const hrs = mins / 60;
+      if (hrs < 24) return `${hrs.toFixed(1)} ժամ`;
+      const days = hrs / 24;
+      if (days < 365) return `${days.toFixed(1)} օր`;
+      const years = days / 365.25;
+      if (years < 1e6) return `${Math.round(years).toLocaleString('en-US')} տարի`;
+      return `${years.toExponential(2)} տարի`;
+    }
+
+    function recalc() {
+      let k = parseInt(document.getElementById('len-slider').value, 10);
+      document.getElementById('len-display').textContent = `${k} նիշ`;
+
+      const parts = [];
+      let n = 0;
+      if (document.getElementById('set-num').checked) { n += 10; parts.push('10'); }
+      if (document.getElementById('set-low').checked) { n += 26; parts.push('26'); }
+      if (document.getElementById('set-up').checked) { n += 26; parts.push('26'); }
+      if (document.getElementById('set-sym').checked) { n += 32; parts.push('32'); }
+
+      if (n === 0) {
+        document.getElementById('set-num').checked = true;
+        n = 10;
+        parts.push('10');
+      }
+
+      const allowRepeat = document.getElementById('allow-repeat').checked;
+      const warnEl = document.getElementById('repeat-warn');
+      let effectiveK = k;
+
+      if (!allowRepeat && k > n) {
+        effectiveK = n;
+        warnEl.textContent = `Ուշադրություն․ առանց կրկնության դեպքում երկարությունը չի կարող գերազանցել n = ${n}-ը։ Հաշվարկը կատարված է k = ${n}-ի համար։`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      document.getElementById('union-calc').textContent = `${parts.join(' + ')} = ${n}`;
+
+      let N = 1n;
+      const bigN = BigInt(n);
+      if (allowRepeat) {
+        N = bigN ** BigInt(effectiveK);
+        document.getElementById('comb-formula').textContent = `Ā(${n}, ${effectiveK}) = ${n}^${effectiveK}`;
+        document.getElementById('comb-desc').textContent = `Կարգավորություն կրկնություններով (Դեկարտյան արտադրյալի կանոն). յուրաքանչյուր դիրքում կա ${n} անկախ ընտրություն։`;
+      } else {
+        for (let i = 0; i < effectiveK; i++) {
+          N *= BigInt(n - i);
+        }
+        document.getElementById('comb-formula').textContent = `A(${n}, ${effectiveK}) = ${n}! / (${n} - ${effectiveK})!`;
+        document.getElementById('comb-desc').textContent = `Կարգավորություն առանց կրկնության. յուրաքանչյուր հաջորդ նիշի համար ընտրության հնարավորությունը նվազում է 1-ով։`;
+      }
+
+      document.getElementById('total-n').textContent = bigIntToSci(N);
+
+      const nFloat = Number(N);
+      const pOne = 1 / nFloat;
+      document.getElementById('prob-one').textContent = nFloat <= 1e6
+        ? `1 / ${nFloat.toLocaleString('en-US')} (${(pOne * 100).toFixed(4)}%)`
+        : `1 / N ≈ ${pOne.toExponential(3)}`;
+
+      const speed = Number(document.getElementById('speed-select').value);
+      const seconds = nFloat / speed;
+      document.getElementById('crack-time').textContent = formatDuration(seconds);
+
+      const entropy = effectiveK * Math.log2(n);
+      document.getElementById('entropy-bits').textContent = entropy.toFixed(1);
+      const bar = document.getElementById('strength-bar');
+      const sLabel = document.getElementById('strength-label');
+      const pct = Math.min(100, (entropy / 100) * 100);
+      bar.style.width = `${pct}%`;
+
+      if (entropy < 35) {
+        bar.style.background = '#f43f5e';
+        sLabel.textContent = 'Շատ թույլ (Խոցելի)';
+        sLabel.style.color = '#fb7185';
+      } else if (entropy < 60) {
+        bar.style.background = '#f59e0b';
+        sLabel.textContent = 'Միջին';
+        sLabel.style.color = '#fbbf24';
+      } else {
+        bar.style.background = '#10b981';
+        sLabel.textContent = 'Ուժեղ պաշտպանություն';
+        sLabel.style.color = '#34d399';
+      }
+
+      const trials = [1, 1000, 1000000, 1000000000];
+      const tbody = document.getElementById('prob-table');
+      tbody.innerHTML = '';
+      trials.forEach(m => {
+        let probM;
+        if (m >= nFloat) {
+          probM = '100% (Երաշխավորված կոտրում)';
+        } else {
+          const val = 1 - Math.exp(-m / nFloat);
+          probM = val < 1e-6 ? `≈ ${(m / nFloat).toExponential(2)}` : `${(val * 100).toFixed(4)}%`;
+        }
+        tbody.innerHTML += `<tr><td>${m.toLocaleString('en-US')}</td><td>${probM}</td></tr>`;
+      });
+    }
+
+    function comb(n, k) {
+      if (k < 0 || k > n) return 0n;
+      if (k === 0 || k === n) return 1n;
+      let res = 1n;
+      for (let i = 1; i <= k; i++) {
+        res = res * BigInt(n - i + 1) / BigInt(i);
+      }
+      return res;
+    }
+
+    function fact(n) {
+      let res = 1n;
+      for (let i = 2; i <= n; i++) res *= BigInt(i);
+      return res;
+    }
+
+    function calcResearch() {
+      const L = Math.max(1, Math.min(26, parseInt(document.getElementById('plate-letters').value || '22', 10)));
+      const noZero = document.getElementById('plate-no-zero').checked;
+      const firstTwo = noZero ? 99 : 100;
+      const lastThree = noZero ? 999 : 1000;
+      const totalPlates = firstTwo * L * L * lastThree;
+
+      document.getElementById('plate-result').innerHTML = `
+        <div><strong>Բանաձև (Դեկարտյան արտադրյալ).</strong> ${firstTwo} × ${L}² × ${lastThree}</div>
+        <div class="formula-math">N = ${totalPlates.toLocaleString('en-US')} պետհամարանիշ</div>
+        <div style="color:var(--muted); font-size:0.85rem;">Մեկ պատահական համարանիշ գուշակելու հավանականությունը՝ p = ${(1/totalPlates).toExponential(3)}</div>
+      `;
+
+      const r = Math.max(0, Math.min(26, parseInt(document.getElementById('mix-r').value || '0', 10)));
+      const d = Math.max(0, Math.min(10, parseInt(document.getElementById('mix-d').value || '0', 10)));
+      const cLetters = comb(26, r);
+      const cDigits = comb(10, d);
+      const perms = fact(r + d);
+      const totalMix = cLetters * cDigits * perms;
+
+      document.getElementById('mix-result').innerHTML = `
+        <div><strong>Բանաձև.</strong> C(26, ${r}) × C(10, ${d}) × (${r}+${d})!</div>
+        <div style="font-size:0.86rem; color:var(--muted); margin-top:4px;">
+          • Տառերի ընտրություն՝ ${cLetters.toLocaleString('en-US')}<br/>
+          • Թվերի ընտրություն՝ ${cDigits.toLocaleString('en-US')}<br/>
+          • Տեղափոխություններ (${r+d}!)՝ ${perms.toLocaleString('en-US')}
+        </div>
+        <div class="formula-math">N = ${bigIntToSci(totalMix)}</div>
+      `;
+    }
+
+    function analyzeLivePass() {
+      const val = document.getElementById('live-pass').value;
+      const out = document.getElementById('live-result');
+      if (!val) {
+        out.textContent = 'Մուտքագրեք նիշեր՝ վերլուծությունը տեսնելու համար։';
+        return;
+      }
+      const hasNum = /[0-9]/.test(val);
+      const hasLow = /[a-z]/.test(val);
+      const hasUp = /[A-Z]/.test(val);
+      const hasSym = /[^0-9a-zA-Z]/.test(val);
+      const n = (hasNum ? 10 : 0) + (hasLow ? 26 : 0) + (hasUp ? 26 : 0) + (hasSym ? 32 : 0);
+      const k = val.length;
+      const N = BigInt(n) ** BigInt(k);
+
+      out.innerHTML = `
+        <div><strong>Երկարություն (k).</strong> ${k} նիշ</div>
+        <div><strong>Ակտիվացված բազմությունների հզորություն (n).</strong> ${n}</div>
+        <div class="formula-math">N = ${n}^${k} = ${bigIntToSci(N)}</div>
+        <div style="color:var(--muted); font-size:0.85rem;">Էնտրոպիա՝ ${(k * Math.log2(n)).toFixed(1)} բիթ</div>
+      `;
+    }
+
+    recalc();
+    calcResearch();
+  </script>
+</body>
+</html>
